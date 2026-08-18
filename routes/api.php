@@ -21,14 +21,17 @@ Route::middleware('auth:sanctum')->group(function () {
 
 Route::apiResource('projects', ProjectController::class)->only(['index', 'show']);
 
-Route::middleware('auth:sanctum')->group(function () {
+Route::middleware(['auth:sanctum', 'role:client,admin'])->group(function () {
     Route::apiResource('projects', ProjectController::class)->except(['index', 'show']);
 });
 
 Route::get('/projects/{id}/bids', [BidController::class, 'indexByProject']);
 
-Route::middleware('auth:sanctum')->group(function () {
+Route::middleware(['auth:sanctum', 'role:freelancer,admin'])->group(function () {
     Route::post('/projects/{id}/bids', [BidController::class, 'store']);
+});
+
+Route::middleware(['auth:sanctum', 'role:client,admin'])->group(function () {
     Route::patch('/bids/{id}/accept', [BidController::class, 'accept']);
 });
 

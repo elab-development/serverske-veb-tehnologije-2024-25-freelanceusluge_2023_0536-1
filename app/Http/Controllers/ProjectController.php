@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Resources\ProjectResource;
 use App\Models\Project;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Validator;
@@ -18,7 +19,7 @@ class ProjectController extends Controller
 
         $projects = $query->paginate(10);
 
-        return response()->json($projects, 200);
+        return ProjectResource::collection($projects);
     }
 
     public function store(Request $request)
@@ -54,13 +55,13 @@ class ProjectController extends Controller
 
     public function show($id)
     {
-        $project = Project::with(['client', 'bids'])->find($id);
+        $project = Project::with(['client', 'bids.freelancer'])->find($id);
 
         if (!$project) {
             return response()->json(['message' => 'Project not found'], 404);
         }
 
-        return response()->json($project, 200);
+        return new ProjectResource($project);
     }
 
     public function update(Request $request, $id)

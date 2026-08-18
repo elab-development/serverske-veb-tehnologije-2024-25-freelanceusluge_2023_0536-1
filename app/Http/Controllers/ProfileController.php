@@ -2,17 +2,19 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Resources\ProfileResource;
 use App\Models\Profile;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Validator;
 
 class ProfileController extends Controller
 {
+
     public function index()
     {
         $profiles = Profile::with(['user', 'skills'])->get();
 
-        return response()->json($profiles, 200);
+        return ProfileResource::collection($profiles);
     }
 
     public function show($id)
@@ -23,7 +25,7 @@ class ProfileController extends Controller
             return response()->json(['message' => 'Profile not found'], 404);
         }
 
-        return response()->json($profile, 200);
+        return new ProfileResource($profile);
     }
 
     public function store(Request $request)

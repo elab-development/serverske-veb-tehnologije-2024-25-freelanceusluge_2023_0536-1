@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Resources\SkillResource;
 use App\Models\Skill;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Validator;
@@ -12,7 +13,7 @@ class SkillController extends Controller
     {
         $skills = Skill::all();
 
-        return response()->json($skills, 200);
+        return SkillResource::collection($skills);
     }
 
     public function store(Request $request)
@@ -44,7 +45,7 @@ class SkillController extends Controller
             return response()->json(['message' => 'Skill not found'], 404);
         }
 
-        return response()->json($skill, 200);
+        return new SkillResource($skill);
     }
 
     public function update(Request $request, $id)
