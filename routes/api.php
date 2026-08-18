@@ -1,7 +1,9 @@
 <?php
 
 use App\Http\Controllers\BidController;
+use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\ProjectController;
+use App\Http\Controllers\SkillController;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\AuthController;
@@ -28,4 +30,18 @@ Route::get('/projects/{id}/bids', [BidController::class, 'indexByProject']);
 Route::middleware('auth:sanctum')->group(function () {
     Route::post('/projects/{id}/bids', [BidController::class, 'store']);
     Route::patch('/bids/{id}/accept', [BidController::class, 'accept']);
+});
+
+Route::apiResource('skills', SkillController::class)->only(['index', 'show']);
+
+Route::middleware('auth:sanctum')->group(function () {
+    Route::apiResource('skills', SkillController::class)->except(['index', 'show']);
+});
+
+Route::apiResource('profiles', ProfileController::class)->only(['index', 'show']);
+
+Route::middleware('auth:sanctum')->group(function () {
+    Route::post('/profiles', [ProfileController::class, 'store']);
+    Route::patch('/profiles', [ProfileController::class, 'update']);
+    Route::post('/profiles/skills', [ProfileController::class, 'attachSkills']);
 });
