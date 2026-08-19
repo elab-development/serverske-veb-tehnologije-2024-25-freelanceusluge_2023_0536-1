@@ -17,6 +17,21 @@ class ProjectController extends Controller
             $query->where('status', $request->status);
         }
 
+        if ($request->has('search')) {
+            $searchTerm = $request->search;
+            $query->where(function ($q) use ($searchTerm) {
+                $q->where('title', 'like', '%' . $searchTerm . '%')
+                    ->orWhere('description', 'like', '%' . $searchTerm . '%');
+            });
+        }
+
+        if ($request->has('min_budget')) {
+            $query->where('budget', '>=', $request->min_budget);
+        }
+        if ($request->has('max_budget')) {
+            $query->where('budget', '<=', $request->max_budget);
+        }
+
         $projects = $query->paginate(10);
 
         return ProjectResource::collection($projects);

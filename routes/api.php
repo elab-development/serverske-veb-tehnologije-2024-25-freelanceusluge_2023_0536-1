@@ -48,3 +48,5 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::patch('/profiles', [ProfileController::class, 'update']);
     Route::post('/profiles/skills', [ProfileController::class, 'attachSkills']);
 });
+
+Route::get('/profiles/{id}/github-repos', [ProfileController::class, 'githubRepos']);

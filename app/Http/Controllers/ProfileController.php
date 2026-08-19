@@ -1,7 +1,7 @@
 <?php
 
 namespace App\Http\Controllers;
-
+use Illuminate\Support\Facades\Http;
 use App\Http\Resources\ProfileResource;
 use App\Models\Profile;
 use Illuminate\Http\Request;
@@ -101,6 +101,51 @@ class ProfileController extends Controller
         return response()->json([
             'message' => 'Skills attached successfully',
             'profile' => $profile->load('skills'),
+        ], 200);
+    }
+
+    public function githubRepos($id)
+    {
+        $profile = Profile::find($id);
+
+        if (!$profile) {
+            return response()->json(['message' => 'Profile not found'], 404);
+        }
+
+        if (!$profile->github_link) {
+            return response()->json(['message' => 'This profile has no GitHub link'], 422);
+        }
+
+        $username = trim(parse_url($profile->github_link, PHP_URL_PATH), '/');
+
+        $response = Http::withHeaders([
+            'Accept' => 'application/vnd.github+json',
+        ])->get("https://api.github.com/users/{$username}/repos", [
+                    'sort' => 'updated',
+                    'per_page' => 10,
+                ]);
+
+        if (!$response->successful()) {
+            return response()->json([
+                'message' => 'Failed to fetch repositories from GitHub',
+                'github_status' => $response->status(),
+            ], 502);
+        }
+
+        $repos = collect($response->json())->map(function ($repo) {
+            return [
+                'name' => $repo['name'],
+                'description' => $repo['description'],
+                'url' => $repo['html_url'],
+                'language' => $repo['language'],
+                'stars' => $repo['stargazers_count'],
+                'updated_at' => $repo['updated_at'],
+            ];
+        });
+
+        return response()->json([
+            'username' => $username,
+            'repos' => $repos,
         ], 200);
     }
 }
