@@ -50,3 +50,4 @@ Route::middleware('auth:sanctum')->group(function () {
 });
 
 Route::get('/profiles/{id}/github-repos', [ProfileController::class, 'githubRepos']);
+Route::get('/projects/{id}/convert-budget', [ProjectController::class, 'convertBudget']);

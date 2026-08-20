@@ -6,6 +6,7 @@ use App\Http\Resources\ProjectResource;
 use App\Models\Project;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Validator;
+use Illuminate\Support\Facades\Http;
 
 class ProjectController extends Controller
 {
@@ -129,5 +130,39 @@ class ProjectController extends Controller
         $project->delete();
 
         return response()->json(['message' => 'Project deleted successfully'], 200);
+    }
+
+    public function convertBudget(Request $request, $id)
+    {
+        $project = Project::find($id);
+
+        if (!$project) {
+            return response()->json(['message' => 'Project not found'], 404);
+        }
+
+        $targetCurrency = strtoupper($request->query('currency', 'USD'));
+
+        $response = Http::get("https://open.er-api.com/v6/latest/EUR");
+
+        if (!$response->successful()) {
+            return response()->json(['message' => 'Failed to fetch exchange rates'], 502);
+        }
+
+        $rates = $response->json()['rates'] ?? [];
+
+        if (!isset($rates[$targetCurrency])) {
+            return response()->json(['message' => "Currency {$targetCurrency} not supported"], 422);
+        }
+
+        $convertedAmount = round($project->budget * $rates[$targetCurrency], 2);
+
+        return response()->json([
+            'project_id' => $project->id,
+            'original_budget' => $project->budget,
+            'original_currency' => 'EUR',
+            'target_currency' => $targetCurrency,
+            'converted_amount' => $convertedAmount,
+            'exchange_rate' => $rates[$targetCurrency],
+        ], 200);
     }
 }
