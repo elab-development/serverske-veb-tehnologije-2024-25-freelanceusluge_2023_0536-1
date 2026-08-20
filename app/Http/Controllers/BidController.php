@@ -6,6 +6,7 @@ use App\Models\Bid;
 use App\Models\Project;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Validator;
+use Illuminate\Support\Facades\DB;
 
 class BidController extends Controller
 {
@@ -74,16 +75,25 @@ class BidController extends Controller
             return response()->json(['message' => 'Unauthorized'], 403);
         }
 
-        $bid->update(['status' => 'accepted']);
-        $bid->project->update(['status' => 'in_progress']);
+        try {
+            DB::transaction(function () use ($bid) {
+                $bid->update(['status' => 'accepted']);
+                $bid->project->update(['status' => 'in_progress']);
 
-        Bid::where('project_id', $bid->project_id)
-            ->where('id', '!=', $bid->id)
-            ->update(['status' => 'rejected']);
+                Bid::where('project_id', $bid->project_id)
+                    ->where('id', '!=', $bid->id)
+                    ->update(['status' => 'rejected']);
+            });
+        } catch (\Exception $e) {
+            return response()->json([
+                'message' => 'Failed to accept bid, all changes were rolled back',
+                'error' => $e->getMessage(),
+            ], 500);
+        }
 
         return response()->json([
             'message' => 'Bid accepted successfully',
-            'bid' => $bid,
+            'bid' => $bid->fresh(),
         ], 200);
     }
 }
