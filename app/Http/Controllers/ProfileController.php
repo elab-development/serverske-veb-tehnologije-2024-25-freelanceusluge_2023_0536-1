@@ -36,7 +36,7 @@ class ProfileController extends Controller
 
         $validator = Validator::make($request->all(), [
             'bio' => 'nullable|string',
-            'github_link' => 'nullable|url',
+            'github_link' => 'nullable|url|regex:/^https:\/\/(www\.)?github\.com\/.+/',
             'hourly_rate' => 'nullable|numeric|min:0',
         ]);
 
@@ -66,6 +66,19 @@ class ProfileController extends Controller
 
         if (!$profile) {
             return response()->json(['message' => 'Profile not found'], 404);
+        }
+
+        $validator = Validator::make($request->all(), [
+            'bio' => 'nullable|string',
+            'github_link' => 'nullable|url|regex:/^https:\/\/(www\.)?github\.com\/.+/',
+            'hourly_rate' => 'nullable|numeric|min:0',
+        ]);
+
+        if ($validator->fails()) {
+            return response()->json([
+                'message' => 'Validation error',
+                'errors' => $validator->errors(),
+            ], 422);
         }
 
         $profile->update($request->only(['bio', 'github_link', 'hourly_rate']));
@@ -116,6 +129,12 @@ class ProfileController extends Controller
             return response()->json(['message' => 'This profile has no GitHub link'], 422);
         }
 
+        $parsedHost = parse_url($profile->github_link, PHP_URL_HOST);
+
+        if (!in_array($parsedHost, ['github.com', 'www.github.com'])) {
+            return response()->json(['message' => 'Invalid GitHub URL - SSRF protection triggered'], 422);
+        }
+
         $username = trim(parse_url($profile->github_link, PHP_URL_PATH), '/');
 
         $response = Http::withHeaders([
@@ -149,36 +168,36 @@ class ProfileController extends Controller
         ], 200);
     }
 
-public function uploadCv(Request $request)
-{
-    $profile = $request->user()->profile;
+    public function uploadCv(Request $request)
+    {
+        $profile = $request->user()->profile;
 
-    if (!$profile) {
-        return response()->json(['message' => 'Profile not found. Create a profile first.'], 404);
-    }
+        if (!$profile) {
+            return response()->json(['message' => 'Profile not found. Create a profile first.'], 404);
+        }
 
-    $validator = Validator::make($request->all(), [
-        'cv' => 'required|file|mimes:pdf,doc,docx|max:5120',
-    ]);
+        $validator = Validator::make($request->all(), [
+            'cv' => 'required|file|mimes:pdf,doc,docx|max:5120',
+        ]);
 
-    if ($validator->fails()) {
+        if ($validator->fails()) {
+            return response()->json([
+                'message' => 'Validation error',
+                'errors' => $validator->errors(),
+            ], 422);
+        }
+
+        if ($profile->cv_path) {
+            \Storage::disk('public')->delete($profile->cv_path);
+        }
+
+        $path = $request->file('cv')->store('cvs', 'public');
+
+        $profile->update(['cv_path' => $path]);
+
         return response()->json([
-            'message' => 'Validation error',
-            'errors' => $validator->errors(),
-        ], 422);
+            'message' => 'CV uploaded successfully',
+            'cv_url' => asset('storage/' . $path),
+        ], 200);
     }
-
-    if ($profile->cv_path) {
-        \Storage::disk('public')->delete($profile->cv_path);
-    }
-
-    $path = $request->file('cv')->store('cvs', 'public');
-
-    $profile->update(['cv_path' => $path]);
-
-    return response()->json([
-        'message' => 'CV uploaded successfully',
-        'cv_url' => asset('storage/' . $path),
-    ], 200);
-}
 }
