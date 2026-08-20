@@ -33,6 +33,14 @@ class ProjectController extends Controller
             $query->where('budget', '<=', $request->max_budget);
         }
 
+        $sortBy = $request->query('sort_by', 'created_at');
+        $sortOrder = $request->query('sort_order', 'desc');
+
+        $allowedSorts = ['created_at', 'budget', 'deadline', 'title'];
+        if (in_array($sortBy, $allowedSorts)) {
+            $query->orderBy($sortBy, $sortOrder === 'asc' ? 'asc' : 'desc');
+        }
+
         $projects = $query->paginate(10);
 
         return ProjectResource::collection($projects);

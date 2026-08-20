@@ -148,4 +148,37 @@ class ProfileController extends Controller
             'repos' => $repos,
         ], 200);
     }
+
+public function uploadCv(Request $request)
+{
+    $profile = $request->user()->profile;
+
+    if (!$profile) {
+        return response()->json(['message' => 'Profile not found. Create a profile first.'], 404);
+    }
+
+    $validator = Validator::make($request->all(), [
+        'cv' => 'required|file|mimes:pdf,doc,docx|max:5120',
+    ]);
+
+    if ($validator->fails()) {
+        return response()->json([
+            'message' => 'Validation error',
+            'errors' => $validator->errors(),
+        ], 422);
+    }
+
+    if ($profile->cv_path) {
+        \Storage::disk('public')->delete($profile->cv_path);
+    }
+
+    $path = $request->file('cv')->store('cvs', 'public');
+
+    $profile->update(['cv_path' => $path]);
+
+    return response()->json([
+        'message' => 'CV uploaded successfully',
+        'cv_url' => asset('storage/' . $path),
+    ], 200);
+}
 }
