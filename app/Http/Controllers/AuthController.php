@@ -80,4 +80,25 @@ class AuthController extends Controller
             'message' => 'Logged out successfully',
         ], 200);
     }
+    public function resetPassword(Request $request)
+    {
+        $validator = Validator::make($request->all(), [
+            'email' => 'required|email|exists:users,email',
+            'password' => 'required|string|min:6|confirmed',
+        ]);
+
+        if ($validator->fails()) {
+            return response()->json([
+                'message' => 'Validation error',
+                'errors' => $validator->errors(),
+            ], 422);
+        }
+
+        $user = User::where('email', $request->email)->first();
+        $user->update(['password' => Hash::make($request->password)]);
+
+        $user->tokens()->delete();
+
+        return response()->json(['message' => 'Password reset successfully'], 200);
+    }
 }
