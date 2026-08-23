@@ -6,12 +6,15 @@ use App\Http\Resources\SkillResource;
 use App\Models\Skill;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Validator;
+use Illuminate\Support\Facades\Cache;
 
 class SkillController extends Controller
 {
     public function index()
     {
-        $skills = Skill::all();
+        $skills = Cache::remember('skills.all', 3600, function () {
+            return Skill::all();
+        });
 
         return SkillResource::collection($skills);
     }
@@ -30,6 +33,7 @@ class SkillController extends Controller
         }
 
         $skill = Skill::create(['name' => $request->name]);
+        Cache::forget('skills.all');
 
         return response()->json([
             'message' => 'Skill created successfully',
