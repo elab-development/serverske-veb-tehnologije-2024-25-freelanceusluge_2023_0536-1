@@ -1,59 +1,167 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
+# Freelance Usluge — REST API
 
-<p align="center">
-<a href="https://github.com/laravel/framework/actions"><img src="https://github.com/laravel/framework/workflows/tests/badge.svg" alt="Build Status"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
-</p>
+Serverska (backend) veb aplikacija za povezivanje freelancera i klijenata. Freelancer kreira profil sa veštinama, GitHub linkom i cenom rada; klijent objavljuje projekte i bira izvođača na osnovu prispelih ponuda (licitiranje).
 
-## About Laravel
+---
 
-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
+## Sadržaj
 
-- [Simple, fast routing engine](https://laravel.com/docs/routing).
-- [Powerful dependency injection container](https://laravel.com/docs/container).
-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
+- [Tehnologije](#tehnologije)
+- [Funkcionalnosti](#funkcionalnosti)
+- [Pokretanje projekta lokalno](#pokretanje-projekta-lokalno)
+- [Struktura baze podataka](#struktura-baze-podataka)
+- [Autentifikacija](#autentifikacija)
+- [Pregled API ruta](#pregled-api-ruta)
+- [Testiranje](#testiranje)
 
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
+---
 
-## Learning Laravel
+## Tehnologije
 
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework. You can also check out [Laravel Learn](https://laravel.com/learn), where you will be guided through building a modern Laravel application.
+- **PHP 8.2** / **Laravel 12** — backend framework
+- **SQLite** — baza podataka
+- **Eloquent ORM** — rad sa bazom
+- **Laravel Sanctum** — autentifikacija putem tokena
+- **Postman** — testiranje API-ja
 
-If you don't feel like reading, [Laracasts](https://laracasts.com) can help. Laracasts contains thousands of video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
+---
 
-## Laravel Sponsors
+## Funkcionalnosti
 
-We would like to extend our thanks to the following sponsors for funding Laravel development. If you are interested in becoming a sponsor, please visit the [Laravel Partners program](https://partners.laravel.com).
+- Registracija i prijava korisnika sa tri uloge: **klijent**, **freelancer**, **administrator**
+- Kreiranje i upravljanje profilom freelancera (biografija, GitHub link, cena po satu, veštine, CV fajl)
+- Objavljivanje, izmena i brisanje projekata od strane klijenta
+- Slanje ponuda (licitiranje) na projekte od strane freelancera
+- Prihvatanje ponude — transakciono ažuriranje statusa ponude, projekta i automatsko odbijanje ostalih ponuda
+- Paginacija, filtriranje, pretraga i sortiranje liste projekata
+- Prikaz javnih GitHub repozitorijuma freelancera (integracija sa GitHub API-jem)
+- Konverzija budžeta projekta u druge valute (integracija sa Exchange Rate API-jem)
+- Zaštita ruta po ulozi korisnika (role-based middleware)
+- SSRF, SQL injection i password hashing zaštita
 
-### Premium Partners
+---
 
-- **[Vehikl](https://vehikl.com)**
-- **[Tighten Co.](https://tighten.co)**
-- **[Kirschbaum Development Group](https://kirschbaumdevelopment.com)**
-- **[64 Robots](https://64robots.com)**
-- **[Curotec](https://www.curotec.com/services/technologies/laravel)**
-- **[DevSquad](https://devsquad.com/hire-laravel-developers)**
-- **[Redberry](https://redberry.international/laravel-development)**
-- **[Active Logic](https://activelogic.com)**
+## Pokretanje projekta lokalno
 
-## Contributing
+### Preduslovi
 
-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
+- PHP >= 8.2
+- Composer
 
-## Code of Conduct
+### Koraci
 
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
+1. **Klonirati repozitorijum**
 
-## Security Vulnerabilities
+   ```bash
+   git clone https://github.com/elab-development/serverske-veb-tehnologije-2024-25-freelanceusluge_2023_0536-1.git
+   cd serverske-veb-tehnologije-2024-25-freelanceusluge_2023_0536-1
+   ```
 
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
+2. **Instalirati zavisnosti**
 
-## License
+   ```bash
+   composer install
+   ```
 
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+3. **Podesiti environment fajl**
+
+   ```bash
+   cp .env.example .env
+   php artisan key:generate
+   ```
+
+   Proveriti da `.env` sadrži:
+
+   ```
+   DB_CONNECTION=sqlite
+   ```
+
+4. **Kreirati SQLite bazu i pokrenuti migracije**
+
+   ```bash
+   touch database/database.sqlite
+   php artisan migrate
+   ```
+
+5. **(Opciono) Popuniti bazu test podacima**
+
+   ```bash
+   php artisan migrate:fresh --seed
+   ```
+
+   Ovo kreira admin nalog (`admin@example.com`), nekoliko klijenata sa projektima, i freelancera sa profilima, veštinama i ponudama.
+
+6. **Omogućiti pristup uploadovanim fajlovima**
+
+   ```bash
+   php artisan storage:link
+   ```
+
+7. **Pokrenuti server**
+
+   ```bash
+   php artisan serve
+   ```
+
+   Aplikacija je dostupna na `http://127.0.0.1:8000`, a API rute na `http://127.0.0.1:8000/api`.
+
+---
+
+## Struktura baze podataka
+
+| Tabela | Opis |
+|---|---|
+| `users` | Korisnici sistema (klijent, freelancer, admin) |
+| `profiles` | Profil freelancera (1:1 sa users) |
+| `skills` | Dostupne veštine |
+| `profile_skill` | Pivot tabela — veza profila i veština (M:N) |
+| `projects` | Projekti koje objavljuju klijenti |
+| `bids` | Ponude koje freelanceri šalju na projekte |
+| `personal_access_tokens` | API tokeni (Laravel Sanctum) |
+
+---
+
+## Autentifikacija
+
+Autentifikacija se vrši putem **Laravel Sanctum** tokena. Nakon registracije ili prijave, korisnik dobija token koji se prosleđuje u `Authorization` headeru za sve zaštićene rute:
+
+```
+Authorization: Bearer {token}
+```
+
+Rute za čitanje podataka (npr. lista projekata) su javno dostupne. Rute za kreiranje, izmenu i brisanje zahtevaju validan token i, u zavisnosti od rute, odgovarajuću ulogu korisnika.
+
+---
+
+## Pregled API ruta
+
+| Metoda | Ruta | Opis | Zaštita |
+|---|---|---|---|
+| POST | `/api/register` | Registracija korisnika | javno |
+| POST | `/api/login` | Prijava korisnika | javno |
+| POST | `/api/logout` | Odjava korisnika | token |
+| GET | `/api/projects` | Lista projekata (paginacija, filter, pretraga, sortiranje) | javno |
+| POST | `/api/projects` | Kreiranje projekta | token + client/admin |
+| GET | `/api/projects/{id}` | Detalji projekta | javno |
+| PUT/PATCH | `/api/projects/{id}` | Izmena projekta | token + vlasnik |
+| DELETE | `/api/projects/{id}` | Brisanje projekta | token + vlasnik |
+| GET | `/api/projects/{id}/convert-budget` | Konverzija budžeta u valutu | javno |
+| GET | `/api/projects/{id}/bids` | Ponude za projekat | javno |
+| POST | `/api/projects/{id}/bids` | Slanje ponude | token + freelancer/admin |
+| PATCH | `/api/bids/{id}/accept` | Prihvatanje ponude (transakciono) | token + client/admin |
+| GET | `/api/skills` | Lista veština | javno |
+| POST | `/api/skills` | Kreiranje veštine | token |
+| GET | `/api/profiles` | Lista profila | javno |
+| POST | `/api/profiles` | Kreiranje profila | token |
+| PATCH | `/api/profiles` | Izmena sopstvenog profila | token |
+| POST | `/api/profiles/skills` | Povezivanje veština sa profilom | token |
+| POST | `/api/profiles/cv` | Upload CV fajla | token |
+| GET | `/api/profiles/{id}/github-repos` | GitHub repozitorijumi freelancera | javno |
+
+Kompletna specifikacija svake rute (headeri, parametri, format odgovora) nalazi se u pratećoj dokumentaciji seminarskog rada.
+
+---
+
+## Testiranje
+
+Aplikacija je testirana kroz **Postman**. Kolekcija zahteva za sve rute prikazana je u dokumentaciji seminarskog rada (poglavlje 3 — Korisničko uputstvo).
